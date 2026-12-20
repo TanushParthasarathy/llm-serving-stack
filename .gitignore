@@ -1,0 +1,4 @@
+*.gguf
+models/
+*.log
+.DS_Store

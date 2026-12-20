@@ -1,0 +1,23 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/ggml-org/llama.cpp
+  tag: server
+  pullPolicy: IfNotPresent
+
+model:
+  url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+  file: "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+  ctxSize: 4096
+
+resources:
+  requests:
+    cpu: "1"
+    memory: "1.5Gi"
+  limits:
+    cpu: "2"
+    memory: "2.5Gi"
+
+service:
+  type: ClusterIP
+  port: 8080
