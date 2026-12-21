@@ -40,10 +40,11 @@ Test in a second terminal:
 - Model answered through the Service: 34 completion tokens,
   21.926s total client-measured, 2.29 tokens/sec generation on CPU
 - Scaled to two replicas with Helm (revision 2); both pods reached 1/1 Running and the Service endpoints listed both pods
+- Added HPA autoscaling with metrics-server; HPA shows cpu 0%/70%, min 2, max 4, replicas 2
 
 ## Limitations
 
 - CPU only, no GPU; generation is slow by design of this adaptation
 - Model is stored in emptyDir, so a deleted pod downloads it again
-- Two replicas verified on CPU; HPA autoscaling is the next step
+- Two replicas and HPA verified on CPU; Prometheus/Grafana observability is the next step
 - Prometheus/Grafana observability is planned, not yet installed

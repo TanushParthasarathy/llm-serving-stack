@@ -5,7 +5,9 @@ metadata:
   labels:
     app: llm-serving
 spec:
+{{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+{{- end }}
   selector:
     matchLabels:
       app: llm-serving
