@@ -42,9 +42,33 @@ Test in a second terminal:
 - Scaled to two replicas with Helm (revision 2); both pods reached 1/1 Running and the Service endpoints listed both pods
 - Added HPA autoscaling with metrics-server; HPA shows cpu 0%/70%, min 2, max 4, replicas 2
 
+## Monitoring
+
+- kube-prometheus-stack is installed with Helm in the `monitoring` namespace using `monitoring/kube-prometheus-values.yaml`.
+- Prometheus collects metrics. Grafana shows graphs and dashboards.
+- `monitoring/llm-serving-servicemonitor.yaml` tells Prometheus to scrape the `llm-serving` Service in the `default` namespace, port `http`, path `/metrics`, every 15 seconds.
+- The exported Grafana dashboard is stored at `monitoring/llm-serving-dashboard.json` (dashboard uid `ad6rfms`).
+- Verified: Prometheus scraped both LLM pods. One completion request generated 19 predicted tokens; Grafana showed 19 on one pod series and 0 on the other. The `/health` endpoint returned HTTP 200 with `{"status":"ok"}`.
+
+Install and access:
+
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace \
+  --values monitoring/kube-prometheus-values.yaml \
+  --set grafana.adminPassword=<choose-a-password> \
+  --wait --timeout 10m
+kubectl apply -f monitoring/llm-serving-servicemonitor.yaml
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+```
+
 ## Limitations
 
 - CPU only, no GPU; generation is slow by design of this adaptation
 - Model is stored in emptyDir, so a deleted pod downloads it again
-- Two replicas and HPA verified on CPU; Prometheus/Grafana observability is the next step
-- Prometheus/Grafana observability is planned, not yet installed
+- Two replicas, HPA and Prometheus/Grafana monitoring are verified on CPU; HPA scale-up under load is not yet proven
+- Grafana persistence is disabled in this local setup, so the dashboard JSON is exported to Git for reproducibility
