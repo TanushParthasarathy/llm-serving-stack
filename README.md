@@ -66,6 +66,16 @@ kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 909
 kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
 ```
 
+## Challenges and troubleshooting
+
+- **No NVIDIA GPU:** the original production-stack path expects GPU/vLLM. This setup adapts it honestly for CPU with llama.cpp and a quantized Qwen2.5-1.5B GGUF model, so generation is slower but the Kubernetes serving pattern is real.
+- **Port conflict during testing:** localhost:8080 on the host was Jenkins, not the model Service. Testing uses `kubectl port-forward svc/llm-serving 18080:8080`, then curls localhost:18080.
+- **Model storage:** each pod downloads the model into `emptyDir` through an initContainer. This keeps the image small, but a deleted pod downloads the model again.
+- **HPA metrics:** HPA initially showed CPU as `<unknown>/70%`. The check path was metrics-server health, `kubectl top pods`, and `kubectl describe hpa llm-serving`; after metrics recovered, HPA showed `0%/70%`, min 2, max 4. Scale-up under load is not yet proven.
+- **Prometheus discovery:** installing Prometheus was not enough. A ServiceMonitor had to select the correct namespace, Service label `app=llm-serving`, port name `http`, and path `/metrics` before both pods were scraped.
+- **Metric validation:** token metrics stayed at 0 before traffic. A real completion request generated 19 predicted tokens, and Grafana showed 19 on one pod series and 0 on the other, proving end-to-end observability.
+- **Dashboard reproducibility:** Grafana persistence is disabled locally, so the dashboard JSON is exported to Git and checked to be non-empty before commit.
+
 ## Limitations
 
 - CPU only, no GPU; generation is slow by design of this adaptation
