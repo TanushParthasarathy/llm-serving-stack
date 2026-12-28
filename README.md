@@ -6,7 +6,7 @@ with a small quantized model, running on a local kind cluster.
 
 ## Architecture
 
-![LLM serving architecture](.github/assets/architecture.png)
+<img width="1800" height="1050" alt="architecture" src="https://github.com/user-attachments/assets/8e62462e-17a4-4783-9185-2609c36d7139" />
 
 *Request flow: client → Kubernetes Service → two llama.cpp/Qwen pods. Helm manages Deployment, Service and HPA; HPA targets 70% CPU with 2–4 replicas.*
 
@@ -48,11 +48,11 @@ Test in a second terminal:
 
 ## Monitoring
 
-![Monitoring and observability flow](.github/assets/monitoring-flow.png)
+<img width="1800" height="900" alt="monitoring-flow" src="https://github.com/user-attachments/assets/9694da12-d083-4a98-8d92-d11d4eaf5971" />
 
 *Metrics flow: llama.cpp pods expose /metrics → ServiceMonitor → Prometheus collects every 15 seconds → Grafana shows dashboards.*
 
-![Grafana dashboard preview](.github/assets/grafana-dashboard.png)
+<img width="1920" height="1080" alt="Dashboard" src="https://github.com/user-attachments/assets/10d564ca-3440-4fe2-b3db-919390f60f82" />
 
 *Grafana dashboard preview for LLM serving metrics: tokens, requests, pod CPU, HPA replicas and service health.*
 
